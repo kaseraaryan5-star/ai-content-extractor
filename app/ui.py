@@ -6,9 +6,9 @@ try:
 except ModuleNotFoundError:
     from vision_utils import ask_video, describe_video
 
-st.set_page_config(page_title="YouTube Video RAG Extractor", layout="wide")
+st.set_page_config(page_title="YouTube Video Q&A", layout="wide")
 
-st.title("📹 YouTube Video RAG Extractor")
+st.title("📹 YouTube Video Q&A")
 st.write("Paste a YouTube link and ask questions about the video.")
 
 # Sidebar: video URL + ek baar analyze
