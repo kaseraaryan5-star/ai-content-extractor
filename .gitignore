@@ -5,3 +5,4 @@ __pycache__/
 data/
 qdrant_data/
 .pytest_cache/
+.DS_Store
