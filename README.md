@@ -1,8 +1,10 @@
-# AI Content Extractor
+# AI Content Extractor: YouTube Video Q&A
 
 Ask questions about any public YouTube video.
 
 **Live demo:** https://aryan-yt-analyzer-2026.streamlit.app
+
+_The demo may take a few seconds to wake up on first load._
 
 ![Demo: paste a YouTube link, ask questions, get answers from the video](demo.gif)
 
@@ -11,7 +13,7 @@ This repo has two independent parts:
 | Part | What it does | Stack |
 |---|---|---|
 | **Streamlit demo** (`app/ui.py`, `app/vision_utils.py`) | Gemini watches and listens to the video, writes a timestamped description, and answers questions from it | Python, Streamlit, Gemini |
-| **FastAPI service** (`app/main.py`, `app/pipeline.py`, `app/vector_db.py`) | Transcribes audio, indexes it in a vector database, and answers questions by retrieving the most similar chunks | FastAPI, yt-dlp, Whisper, Sentence-Transformers, Qdrant, Gemini |
+| **FastAPI service** (`app/main.py`, `app/pipeline.py`, `app/vector_db.py`) | Transcribes audio, indexes it in a vector database, and answers questions by retrieving the most similar chunks (RAG) | FastAPI, yt-dlp, Whisper, Sentence-Transformers, Qdrant, Gemini |
 
 ---
 
@@ -32,13 +34,13 @@ Question -> Gemini answers from the cached description (streamed)
 
 Note: this part does not use vector search. The whole description is passed to the model.
 
-## 2. FastAPI service: transcript + vector search
+## 2. FastAPI service: transcript + vector search (RAG)
 
 ```
 YouTube URL -> yt-dlp (audio) -> Whisper (transcript) -> chunks
             -> Sentence-Transformers (embeddings) -> Qdrant
 
-Question -> embed -> top-3 similar chunks -> Gemini (gemini-3.8-flash) -> answer
+Question -> embed -> top-3 similar chunks -> Gemini -> answer
 ```
 
 1. **Ingestion:** `yt-dlp` downloads the audio of a public video.
@@ -97,7 +99,6 @@ app/
   main.py          FastAPI endpoints
   pipeline.py      yt-dlp + Whisper + chunking
   vector_db.py     Qdrant storage and search
-tests/
 Dockerfile
 docker-compose.yml
 ```
@@ -105,5 +106,6 @@ docker-compose.yml
 ## Known limitations and next steps
 
 - The Streamlit demo analyzes the whole video with Gemini, so the first analysis of a long video takes time.
+- The live demo uses a shared API key, so heavy usage may hit rate limits.
 - Answers do not show source timestamps yet.
 - Next: add timestamps to retrieved chunks and answers, and a small evaluation (10-15 questions, check whether the right chunk is in the top 3) to compare chunk sizes.
