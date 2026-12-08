@@ -6,3 +6,4 @@ data/
 qdrant_data/
 .pytest_cache/
 .DS_Store
+.DS_Store
