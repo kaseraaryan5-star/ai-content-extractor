@@ -48,3 +48,38 @@ if query:
                 st.write_stream(ask_video(video_url, query))
         except Exception as e:
             st.error(f"Error: {e}")
+
+# --- v3.0.0: Multi-Video Cross-Source Synthesis & Study-Guide Explorer ---
+st.divider()
+with st.expander("🎬 v3.0.0: Multi-Video Cross-Source Synthesis & Study-Guide Generator", expanded=False):
+    st.caption(
+        "Synthesize consensus concepts and unique timestamped citations across multiple videos, "
+        "or generate a structured revision study guide."
+    )
+    from app.multi_video_synthesis import build_structured_study_guide, compare_video_transcripts
+
+    if st.button("Run Cross-Video Synthesis Demo", key="v3_synth_btn"):
+        sample_videos = [
+            {
+                "video_id": "vid_rag_101",
+                "title": "Production RAG Architecture",
+                "segments": [
+                    {"timestamp": "01:15", "text": "Hybrid vector retrieval with Qdrant and Redis caching reduces latency."},
+                    {"timestamp": "04:40", "text": "Deterministic citation verification prevents hallucinated line numbers."},
+                ],
+            },
+            {
+                "video_id": "vid_agents_202",
+                "title": "Guarded LangGraph Agents",
+                "segments": [
+                    {"timestamp": "02:10", "text": "Redis caching and Qdrant retrieval speed up multi-agent pipelines."},
+                    {"timestamp": "06:05", "text": "Prompt-injection guardrails filter untrusted external tool outputs."},
+                ],
+            },
+        ]
+        comp = compare_video_transcripts(sample_videos)
+        st.subheader("Consensus Topics Across Videos")
+        st.dataframe(comp["consensus_topics"], use_container_width=True)
+        guide = build_structured_study_guide("AI Systems Revision Guide", sample_videos[0]["segments"])
+        st.subheader("Timestamped Study Guide")
+        st.json(guide)

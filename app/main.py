@@ -24,7 +24,7 @@ from app.middleware import (
 app = FastAPI(
     title="AI Content Extractor API",
     description="Multilingual YouTube Video RAG Backend with Qdrant, Gemini, SSE Streaming & Upstash Redis Cache",
-    version="2.0.0",
+    version="3.0.0",
 )
 
 app.add_middleware(ObservabilityAndRateLimitMiddleware)
@@ -204,4 +204,40 @@ async def search_stream(request: SearchRequest):
         event_generator(),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+# --- v3.0.0: Multi-Video Cross-Source Synthesis & Structured Study-Guide Endpoints ---
+from typing import Any, Dict, List
+from pydantic import BaseModel, Field
+from app.multi_video_synthesis import build_structured_study_guide, compare_video_transcripts
+
+class TranscriptSegment(BaseModel):
+    timestamp: str = "00:00"
+    text: str
+
+class VideoTranscriptInput(BaseModel):
+    video_id: str
+    title: str
+    segments: List[TranscriptSegment] = Field(default_factory=list)
+
+class CompareVideosRequest(BaseModel):
+    videos: List[VideoTranscriptInput] = Field(..., min_length=1)
+    top_k: int = Field(default=5, ge=1, le=20)
+
+class StudyGuideRequest(BaseModel):
+    title: str
+    segments: List[TranscriptSegment] = Field(..., min_length=1)
+    max_items: int = Field(default=5, ge=1, le=15)
+
+@app.post("/v3/compare-videos")
+async def v3_compare_videos(req: CompareVideosRequest):
+    return compare_video_transcripts([v.model_dump() for v in req.videos], top_k=req.top_k)
+
+@app.post("/v3/study-guide")
+async def v3_study_guide(req: StudyGuideRequest):
+    return build_structured_study_guide(
+        title=req.title,
+        segments=[s.model_dump() for s in req.segments],
+        max_items=req.max_items,
     )

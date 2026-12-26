@@ -117,3 +117,15 @@ docker-compose.yml
 - **Upstash Redis Query Cache (`app/cache.py`):** Caches normalized `(query, limit)` video Q&A lookups for 24 hours and invalidates stale keys when a new video is processed.
 - **Per-IP Rate Limiting & JSON Logs (`app/middleware.py`):** Sliding-window `429` protection and structured JSON request logs with `X-Request-ID` tracing.
 - **Docker & Automated Pytest CI (`tests/test_api_and_utils.py`):** Containerized deployment (`Dockerfile` + `docker-compose.yml`) and unit tests for URL parsing, caching, SSE framing, and rate limits.
+
+
+---
+
+## 🎬 What's New in v3.0.0 (Multi-Video Cross-Source Synthesis & Study-Guide Engine)
+
+1. **Multi-Video Cross-Source Synthesis (`POST /v3/compare-videos` & `app/multi_video_synthesis.py`):**
+   - Compares transcripts across multiple videos to extract shared consensus concepts, coverage percentages, and unique timestamped citations per video.
+2. **Structured Timestamped Study-Guide Generator (`POST /v3/study-guide`):**
+   - Converts raw video transcript segments into ranked key concepts, timestamped takeaways, and revision checklists.
+3. **Automated Pytest CI Suite (`tests/test_v3_synthesis.py`):**
+   - Deterministic regression tests covering multi-video consensus extraction and study-guide generation.
